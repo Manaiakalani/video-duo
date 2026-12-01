@@ -1,7 +1,8 @@
+// Short public test clips (Google gtv sample bucket returns 403 as of 2026-12).
 const SAMPLE_A =
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
+  "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4";
 const SAMPLE_B =
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4";
+  "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
 
 export const DEMO_SOURCES = {
   A: SAMPLE_A,
