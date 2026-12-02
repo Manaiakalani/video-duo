@@ -147,6 +147,19 @@ export default function App() {
           {transportNote}
         </p>
       </footer>
+
+      <p className="site-foot">
+        Client-only player · no dual-audio promise · no YouTube downloader ·{" "}
+        <a href={`${import.meta.env.BASE_URL}privacy.html`}>Privacy</a>
+        {" · "}
+        <a
+          href="https://github.com/Manaiakalani/video-duo"
+          rel="noreferrer"
+          target="_blank"
+        >
+          Source
+        </a>
+      </p>
     </div>
   );
 }

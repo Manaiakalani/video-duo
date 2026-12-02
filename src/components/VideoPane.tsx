@@ -6,7 +6,7 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from "react";
-import { attachSource } from "../lib/media";
+import { attachSource, normalizeRemoteMediaUrl } from "../lib/media";
 import { FolderIcon, SoundOffIcon, SoundOnIcon } from "./icons";
 
 export type Side = "A" | "B";
@@ -84,6 +84,16 @@ export function VideoPane({
     video.volume = 1;
   }, [hasSound]);
 
+  // Revoke blob URLs when the pane unmounts (e.g. demo remount via key change).
+  useEffect(() => {
+    return () => {
+      if (objectUrlRef.current) {
+        URL.revokeObjectURL(objectUrlRef.current);
+        objectUrlRef.current = null;
+      }
+    };
+  }, []);
+
   const setVideoNode = (el: HTMLVideoElement | null) => {
     localVideoRef.current = el;
     videoRef(el);
@@ -103,10 +113,21 @@ export function VideoPane({
     if (!next) {
       setActiveSrc(null);
       setUrlDraft("");
+      setError(null);
       return;
     }
-    setUrlDraft(next);
-    setActiveSrc(next);
+
+    const checked = normalizeRemoteMediaUrl(next);
+    if (!checked.ok) {
+      setUrlDraft(next);
+      setActiveSrc(null);
+      setError(checked.reason);
+      return;
+    }
+
+    setUrlDraft(checked.url);
+    setActiveSrc(checked.url);
+    setError(null);
   };
 
   const onSubmitUrl = (event: FormEvent) => {

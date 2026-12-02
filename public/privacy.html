@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Privacy for Video Duo — a client-only dual-pane browser player."
+    />
+    <meta name="theme-color" content="#0a0e14" />
+    <title>Privacy — Video Duo</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #070b10;
+        --text: #edf2f7;
+        --muted: #9aabc0;
+        --line: rgba(232, 238, 246, 0.14);
+        --accent: #f0a020;
+        --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+        --font-body: "Source Sans 3", system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        font-family: var(--font-body);
+        color: var(--text);
+        background:
+          radial-gradient(120% 80% at 12% -10%, rgba(91, 143, 168, 0.22), transparent 55%),
+          radial-gradient(90% 70% at 100% 0%, rgba(240, 160, 32, 0.12), transparent 50%),
+          linear-gradient(165deg, #0c121a 0%, #070b10 48%, #0a1016 100%);
+        line-height: 1.55;
+      }
+      main {
+        max-width: 42rem;
+        margin: 0 auto;
+        padding: calc(24px + env(safe-area-inset-top, 0px)) 20px
+          calc(40px + env(safe-area-inset-bottom, 0px));
+      }
+      a {
+        color: #7eb4c9;
+      }
+      .back {
+        display: inline-block;
+        margin-bottom: 1.25rem;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .back:hover {
+        color: var(--accent);
+      }
+      h1 {
+        font-family: var(--font-display);
+        font-size: clamp(1.75rem, 5vw, 2.25rem);
+        letter-spacing: -0.035em;
+        margin: 0 0 0.35rem;
+      }
+      .lede {
+        color: var(--muted);
+        margin: 0 0 1.75rem;
+      }
+      h2 {
+        font-family: var(--font-display);
+        font-size: 1.15rem;
+        letter-spacing: -0.02em;
+        margin: 1.6rem 0 0.45rem;
+      }
+      p,
+      ul {
+        margin: 0 0 0.85rem;
+        color: color-mix(in srgb, var(--text) 92%, var(--muted));
+      }
+      ul {
+        padding-left: 1.2rem;
+      }
+      li {
+        margin-bottom: 0.35rem;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 1.75rem 0;
+      }
+      .meta {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main>
+      <a class="back" href="./">← Video Duo</a>
+      <h1>Privacy</h1>
+      <p class="lede">
+        Video Duo runs in your browser. Videos you open stay on your device; we
+        don’t run a media backend or analytics. Pasting a URL makes your browser
+        fetch that address.
+      </p>
+
+      <h2>Who we are</h2>
+      <p>
+        Video Duo is a client-only dual-pane player by
+        <a href="https://github.com/Manaiakalani">Manaiakalani</a>. This page
+        describes the <strong>web MVP</strong> hosted as a static site (GitHub
+        Pages).
+      </p>
+
+      <h2>What we do not collect</h2>
+      <ul>
+        <li>No accounts or sign-in</li>
+        <li>No upload of your videos to our servers (there are none for media)</li>
+        <li>No advertising identifiers and no analytics SDK in the app build</li>
+        <li>No first-party cookies set by Video Duo</li>
+      </ul>
+
+      <h2>What happens on your device</h2>
+      <p>
+        Local files you pick are read in the browser tab (object URLs in memory).
+        Playback state stays in the page until you close or reload it. We do not
+        write a library to <code>localStorage</code> or similar in the current
+        MVP.
+      </p>
+
+      <h2>Network destinations you choose</h2>
+      <p>
+        If you paste an MP4 or HLS URL, <strong>your browser</strong> requests
+        that host (and any HLS playlist/segment hosts). We do not operate those
+        servers and we do not proxy them. Do not paste secrets or private signed
+        URLs you are unwilling to send to that media host.
+      </p>
+      <p>
+        “Load demo clips” fetches short sample videos from third-party demo hosts
+        (currently test-videos.co.uk and MDN interactive examples). Skip that
+        button if you prefer not to contact those hosts.
+      </p>
+
+      <h2>Our hosting &amp; fonts</h2>
+      <p>
+        Static app files are served from GitHub Pages (GitHub / Fastly may process
+        IP address, user-agent, and similar request metadata as any web host
+        would). The UI loads fonts from Google Fonts
+        (<code>fonts.googleapis.com</code> / <code>fonts.gstatic.com</code>), so
+        Google may see your IP/UA for those font requests.
+      </p>
+
+      <h2>Children</h2>
+      <p>
+        Video Duo is not directed at children under 13 (or the equivalent age in
+        your region).
+      </p>
+
+      <h2>Changes</h2>
+      <p>
+        We may update this page as the product changes. The date below reflects
+        the latest revision of this stub.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Privacy or security questions: open a
+        <a href="https://github.com/Manaiakalani/video-duo/issues">GitHub issue</a>
+        on this repository, or use
+        <a href="https://github.com/Manaiakalani/video-duo/security/advisories/new"
+          >private vulnerability reporting</a
+        >
+        for security-sensitive reports. See also
+        <a href="https://github.com/Manaiakalani/video-duo/blob/main/SECURITY.md"
+          >SECURITY.md</a
+        >.
+      </p>
+
+      <hr />
+      <p class="meta">Last updated: 2026-12-01 · Not legal advice.</p>
+    </main>
+  </body>
+</html>
