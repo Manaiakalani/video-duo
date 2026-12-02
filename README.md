@@ -2,15 +2,20 @@
 
 Dual-pane web player: two `playsinline` videos on one page, with **exclusive audible focus** (only one soundtrack at a time). Built for mobile Safari and iPhone Duo layout — stacked on narrow screens, side-by-side when wide.
 
+**License:** [MIT](./LICENSE) · **Privacy:** [privacy.html](./public/privacy.html) (also on [GitHub Pages](https://manaiakalani.github.io/video-duo/privacy.html)) · **Security:** [SECURITY.md](./SECURITY.md)
+
 ## Honest limits
 
-iPhone Safari / WebKit generally allows only one *audible* HTML video at a time. Both panes can show video while muted; tap **Sound** on the side you want to hear. This MVP does **not** promise dual audio, YouTube downloading, or a Capacitor wrap.
+iPhone Safari / WebKit generally allows only one *audible* HTML video at a time. Both panes can show video while muted; tap **Sound** on the side you want to hear. This MVP does **not** promise dual audio, YouTube downloading, DRM bypass, catalog scraping, or a Capacitor wrap. Paste direct MP4/HLS URLs you control or pick local files — not site downloaders.
+
+Video Duo runs in your browser. Videos you open stay on your device; we don’t run a media backend or analytics. Pasting a URL makes your browser fetch that address. See [Privacy](./public/privacy.html) for details (including Google Fonts and demo CDN hosts).
 
 ## Stack
 
 - Vite + React + TypeScript
 - Native HLS on Safari; [hls.js](https://github.com/video-dev/hls.js/) elsewhere
 - Local file picker via `input[type=file]` (where the browser allows)
+- Remote URL loads are limited to `http:` / `https:` schemes
 
 ## Develop
 

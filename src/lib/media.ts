@@ -14,6 +14,46 @@ export function looksLikeHls(url: string): boolean {
   return lower.includes(".m3u8") || lower.includes("m3u8");
 }
 
+/** User-pasted remote URLs: https preferred; http allowed; reject other schemes. */
+export function normalizeRemoteMediaUrl(
+  raw: string,
+): { ok: true; url: string } | { ok: false; reason: string } {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { ok: false, reason: "Enter an https (or http) media URL." };
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return { ok: false, reason: "Enter a valid https (or http) media URL." };
+  }
+
+  if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+    return { ok: true, url: parsed.href };
+  }
+
+  return {
+    ok: false,
+    reason: "Only http(s) media URLs are allowed — not javascript:, data:, or file:.",
+  };
+}
+
+/** Sources the player may attach: remote http(s) or blob: from the local file picker. */
+export function isAllowedPlayableSrc(src: string): boolean {
+  try {
+    const parsed = new URL(src);
+    return (
+      parsed.protocol === "https:" ||
+      parsed.protocol === "http:" ||
+      parsed.protocol === "blob:"
+    );
+  } catch {
+    return false;
+  }
+}
+
 export type AttachResult = {
   revoke?: () => void;
 };
@@ -36,6 +76,12 @@ export async function attachSource(
 
   if (!src) {
     return { revoke: cleanup };
+  }
+
+  if (!isAllowedPlayableSrc(src)) {
+    throw new Error(
+      "Blocked source scheme. Use https/http media URLs or a local video file.",
+    );
   }
 
   if (looksLikeHls(src)) {
