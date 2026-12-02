@@ -29,6 +29,10 @@ npm run build
 npm run preview
 ```
 
+## Deploy
+
+Pushes to `main` build with `VITE_BASE=/video-duo/` and publish `dist/` to the `gh-pages` branch (branch-based GitHub Pages). Live site: https://manaiakalani.github.io/video-duo/
+
 ## Try on iPhone Duo
 
 1. Open the deployed / preview URL in **Safari** (or Add to Home Screen).
