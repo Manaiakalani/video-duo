@@ -12,7 +12,7 @@ export default function App() {
   const [soundFocus, setSoundFocus] = useState<SoundFocus>(null);
   const [demoNonce, setDemoNonce] = useState(0);
   const [transportNote, setTransportNote] = useState(
-    "Each pane: Local file (Photos/Files) or Media URL, then Play both. Tap Sound on the side you want to hear.",
+    "Load sources on each pane, Play both, then tap Sound for the side you want to hear.",
   );
   const useDemo = demoNonce > 0;
 
@@ -33,12 +33,12 @@ export default function App() {
         if (video && video.paused && video.src) {
           void playSafely(video).catch(() => {
             setTransportNote(
-              "Tap Play on that pane (or Play both) after choosing Sound — Safari needs a gesture.",
+              "Tap Play on that pane (or Play both) after choosing Sound. Safari needs a gesture.",
             );
           });
         }
         setTransportNote(
-          `Soundtrack: ${next}. The other pane stays muted — iPhone Safari allows one audible video at a time.`,
+          `Soundtrack: ${next}. The other pane stays muted. iPhone Safari allows one audible video at a time.`,
         );
       } else {
         setTransportNote("Both panes muted. Video can still play on both sides.");
@@ -72,7 +72,7 @@ export default function App() {
       );
     } else if (soundFocus) {
       setTransportNote(
-        `Playing both. Sound on ${soundFocus} only — exclusive focus for Safari.`,
+        `Playing both. Sound on ${soundFocus} only: exclusive focus for Safari.`,
       );
     } else {
       setTransportNote(
@@ -99,7 +99,7 @@ export default function App() {
       <header className="topbar">
         <h1 className="brand">Video Duo</h1>
         <p className="honest-note">
-          Two panes. <strong>One soundtrack</strong> at a time on iPhone Safari —
+          Two panes. <strong>One soundtrack</strong> at a time on iPhone Safari:
           both can show video muted.
         </p>
       </header>
@@ -149,9 +149,10 @@ export default function App() {
       </footer>
 
       <p className="site-foot">
-        Client-only player · no dual-audio promise · no YouTube downloader ·{" "}
+        <span>Client-only player</span>
+        <span>No dual-audio promise</span>
+        <span>No YouTube downloader</span>
         <a href={`${import.meta.env.BASE_URL}privacy.html`}>Privacy</a>
-        {" · "}
         <a
           href="https://github.com/Manaiakalani/video-duo"
           rel="noreferrer"
