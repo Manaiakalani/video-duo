@@ -6,14 +6,16 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from "react";
-import { attachSource, normalizeRemoteMediaUrl } from "../lib/media";
-import { FolderIcon, SoundOffIcon, SoundOnIcon } from "./icons";
+import {
+  attachSource,
+  isVideoFile,
+  normalizeRemoteMediaUrl,
+} from "../lib/media";
+import { FolderIcon, LinkIcon, SoundOffIcon, SoundOnIcon } from "./icons";
 
 export type Side = "A" | "B";
 
-function fileLabel(name: string) {
-  return name || "Local file";
-}
+type SourceMode = "file" | "url";
 
 type VideoPaneProps = {
   side: Side;
@@ -32,10 +34,13 @@ export function VideoPane({
   videoRef,
   initialUrl = "",
 }: VideoPaneProps) {
-  const inputId = useId();
+  const urlInputId = useId();
   const fileId = useId();
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
+  const [sourceMode, setSourceMode] = useState<SourceMode>(
+    initialUrl ? "url" : "file",
+  );
   const [urlDraft, setUrlDraft] = useState(initialUrl);
   const [localFileName, setLocalFileName] = useState<string | null>(null);
   const [activeSrc, setActiveSrc] = useState<string | null>(
@@ -51,8 +56,10 @@ export function VideoPane({
     let cancelled = false;
     let revokeAttach: (() => void) | undefined;
 
-    setError(null);
     setReady(false);
+    // Only clear load errors when attaching a real source. Keep validation
+    // messages (e.g. rejected YouTube URLs) when activeSrc is cleared to null.
+    if (activeSrc) setError(null);
 
     void (async () => {
       try {
@@ -125,6 +132,7 @@ export function VideoPane({
       return;
     }
 
+    setSourceMode("url");
     setUrlDraft(checked.url);
     setActiveSrc(checked.url);
     setError(null);
@@ -137,22 +145,30 @@ export function VideoPane({
 
   const onPickFile = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    // Reset so the same Photos/Files item can be re-selected on iOS.
     event.target.value = "";
     if (!file) return;
 
-    if (!file.type.startsWith("video/") && !/\.(mp4|m4v|mov|webm|m3u8)$/i.test(file.name)) {
-      setError("Pick a video file (MP4 / MOV / WebM / HLS).");
+    if (!isVideoFile(file)) {
+      setError("Pick a video from Photos or Files (MP4 / MOV / WebM / HLS).");
       return;
     }
 
     clearObjectUrl();
     const objectUrl = URL.createObjectURL(file);
     objectUrlRef.current = objectUrl;
-    setLocalFileName(file.name);
-    setUrlDraft(file.name);
+    setSourceMode("file");
+    setLocalFileName(file.name || "Selected video");
+    setUrlDraft("");
     setActiveSrc(objectUrl);
     setError(null);
   };
+
+  const sourceSummary = localFileName
+    ? localFileName
+    : activeSrc && sourceMode === "url"
+      ? urlDraft || activeSrc
+      : null;
 
   return (
     <section
@@ -193,7 +209,7 @@ export function VideoPane({
         {!activeSrc && (
           <div className="video-empty">
             <strong>Add a source</strong>
-            <span>MP4 or HLS URL, or a local file</span>
+            <span>Choose a local video or paste an https media URL</span>
           </div>
         )}
         {activeSrc && !ready && !error && (
@@ -204,41 +220,101 @@ export function VideoPane({
       </div>
 
       <div className="pane-controls">
-        <form className="source-row" onSubmit={onSubmitUrl}>
-          <label className="visually-hidden" htmlFor={inputId}>
-            Video URL for {label}
-          </label>
-          <input
-            id={inputId}
-            type="text"
-            inputMode="url"
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-            placeholder="https://… .mp4 or .m3u8"
-            value={localFileName ? fileLabel(localFileName) : urlDraft}
-            onChange={(e) => {
-              setLocalFileName(null);
-              setUrlDraft(e.target.value);
-            }}
-          />
-          <button type="submit" className="action-btn">
-            Load
-          </button>
-        </form>
-
-        <div className="action-row">
-          <label className="file-btn" htmlFor={fileId}>
+        <div
+          className="source-tabs"
+          role="tablist"
+          aria-label={`Source type for ${label}`}
+        >
+          <button
+            type="button"
+            role="tab"
+            className="source-tab"
+            aria-selected={sourceMode === "file"}
+            data-active={sourceMode === "file" ? "true" : "false"}
+            onClick={() => setSourceMode("file")}
+          >
             <FolderIcon />
             Local file
-            <input
-              id={fileId}
-              type="file"
-              accept="video/*,.mp4,.m4v,.mov,.webm,.m3u8"
-              onChange={onPickFile}
-            />
-          </label>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            className="source-tab"
+            aria-selected={sourceMode === "url"}
+            data-active={sourceMode === "url" ? "true" : "false"}
+            onClick={() => setSourceMode("url")}
+          >
+            <LinkIcon />
+            Media URL
+          </button>
         </div>
+
+        {sourceMode === "file" ? (
+          <div className="source-panel" role="tabpanel">
+            {/*
+              iOS Safari: do not use display:none on file inputs.
+              Overlay an opacity-0 input so Photos / Files pickers open from the tap target.
+              accept=video/* keeps the Photos library + Browse path; avoid capture= so camera is optional.
+            */}
+            <label className="file-btn file-btn-block" htmlFor={fileId}>
+              <FolderIcon />
+              <span className="file-btn-copy">
+                <strong>Choose video</strong>
+                <span>Photos or Files on iPhone · any local video on desktop</span>
+              </span>
+              <input
+                id={fileId}
+                type="file"
+                accept="video/*,video/mp4,video/quicktime,video/webm,.mp4,.m4v,.mov,.webm,.m3u8"
+                onChange={onPickFile}
+              />
+            </label>
+            <p className="source-hint">
+              Opens the system picker (Photo Library, Take Video, or Browse /
+              Files). Videos stay in this tab — nothing is uploaded.
+            </p>
+          </div>
+        ) : (
+          <form
+            className="source-panel"
+            role="tabpanel"
+            onSubmit={onSubmitUrl}
+          >
+            <label className="visually-hidden" htmlFor={urlInputId}>
+              Direct media URL for {label}
+            </label>
+            <div className="source-row">
+              <input
+                id={urlInputId}
+                type="url"
+                inputMode="url"
+                enterKeyHint="go"
+                autoCapitalize="off"
+                autoCorrect="off"
+                autoComplete="url"
+                spellCheck={false}
+                placeholder="https://… .mp4 or .m3u8"
+                value={urlDraft}
+                onChange={(e) => {
+                  setLocalFileName(null);
+                  setUrlDraft(e.target.value);
+                }}
+              />
+              <button type="submit" className="action-btn">
+                Load URL
+              </button>
+            </div>
+            <p className="source-hint">
+              Direct https MP4 or HLS (.m3u8) only — not YouTube page links.
+            </p>
+          </form>
+        )}
+
+        {sourceSummary && (
+          <p className="source-active" title={sourceSummary}>
+            Loaded: {sourceSummary}
+          </p>
+        )}
 
         {error && <p className="error-text">{error}</p>}
       </div>
