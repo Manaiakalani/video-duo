@@ -12,7 +12,7 @@ export default function App() {
   const [soundFocus, setSoundFocus] = useState<SoundFocus>(null);
   const [demoNonce, setDemoNonce] = useState(0);
   const [transportNote, setTransportNote] = useState(
-    "Load two sources, then Play both. Tap Sound on the side you want to hear.",
+    "Each pane: Local file (Photos/Files) or Media URL, then Play both. Tap Sound on the side you want to hear.",
   );
   const useDemo = demoNonce > 0;
 

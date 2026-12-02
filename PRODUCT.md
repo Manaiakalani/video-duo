@@ -15,7 +15,8 @@ Web MVP (Vite + React + TypeScript). Free. Native Pro (dual audible) is later â€
 ## Constraints (honest)
 - iPhone Safari plays one audible media session at a time
 - No dual-audio promises, no YouTube downloaders / DRM bypass / catalog scrapers, no Capacitor wrap
-- Prefer MP4 / native HLS; local files when the browser allows; remote loads are http(s) only
+- Prefer MP4 / native HLS; per-pane local file (Photos/Files) and direct http(s) media URL
+- No catalog-page loaders (YouTube etc.); exclusive audible focus on web
 - Client-only: no media backend or analytics SDK; see `public/privacy.html`
 
 ## Surface
