@@ -28,7 +28,7 @@ jobs:
         env:
           # Project Pages URL: https://manaiakalani.github.io/video-duo/
           VITE_BASE: /video-duo/
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
