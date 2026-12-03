@@ -18,14 +18,15 @@ Dual-pane web player: two `playsinline` videos on one page, with **exclusive aud
 
 iPhone Safari / WebKit generally allows only one *audible* HTML video at a time. Both panes can show video while muted; tap **Sound** on the side you want to hear. This MVP does **not** promise dual audio, YouTube downloading, DRM bypass, catalog scraping, or a Capacitor wrap. Paste direct MP4/HLS URLs you control or pick local files, not site downloaders.
 
-Video Duo runs in your browser. Videos you open stay on your device; we don’t run a media backend or analytics. Pasting a URL makes your browser fetch that address. See [Privacy](./public/privacy.html) for details (including Google Fonts and demo CDN hosts).
+Video Duo runs in your browser. Videos you open stay on your device; we don’t run a media backend or analytics. Pasting a URL makes your browser fetch that address. See [Privacy](./public/privacy.html) for details.
 
 ## Stack
 
 - Vite + React + TypeScript
 - Native HLS on Safari; [hls.js](https://github.com/video-dev/hls.js/) elsewhere
-- Local file picker via `input[type=file]` (where the browser allows)
-- Remote URL loads are limited to `http:` / `https:` schemes
+- Per-pane **Local file** (Photos / Files on iPhone) and **Media URL** tabs
+- Remote URL loads limited to `http:` / `https:` direct media (catalog pages rejected)
+- Self-hosted UI fonts and short demo clips (no Google Fonts / demo CDNs)
 
 ## Develop
 
@@ -50,7 +51,7 @@ Pushes to `main` build with `VITE_BASE=/video-duo/` and publish `dist/` to the `
 3. Confirm both frames advance while muted.
 4. Tap **Sound** on Pane A, then Pane B: only one side should be audible; the other stays muted (Safari may pause the previous audible session).
 5. Rotate / unfold for side-by-side; narrow width stacks the panes.
-6. Optional: paste your own MP4/HLS URLs or pick local files.
+6. On each pane: **Local file** → Choose video (Photos / Files), and/or **Media URL** → paste an https `.mp4` / `.m3u8` and **Load URL**.
 
 ## Product notes
 
