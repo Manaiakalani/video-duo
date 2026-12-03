@@ -91,6 +91,17 @@ export function VideoPane({
     video.volume = 1;
   }, [hasSound]);
 
+  // If native controls unmute this pane, claim exclusive audible focus.
+  useEffect(() => {
+    const video = localVideoRef.current;
+    if (!video) return;
+    const onVolume = () => {
+      if (!video.muted && !hasSound) onRequestSound();
+    };
+    video.addEventListener("volumechange", onVolume);
+    return () => video.removeEventListener("volumechange", onVolume);
+  }, [hasSound, onRequestSound]);
+
   // Revoke blob URLs when the pane unmounts (e.g. demo remount via key change).
   useEffect(() => {
     return () => {
@@ -143,6 +154,15 @@ export function VideoPane({
     applyUrl(urlDraft);
   };
 
+  const clearSource = () => {
+    clearObjectUrl();
+    setLocalFileName(null);
+    setUrlDraft("");
+    setActiveSrc(null);
+    setError(null);
+    setReady(false);
+  };
+
   const onPickFile = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     // Reset so the same Photos/Files item can be re-selected on iOS.
@@ -179,8 +199,7 @@ export function VideoPane({
     >
       <div className="pane-header">
         <div className="pane-label">
-          <span className="pane-dot" aria-hidden="true" />
-          {label}
+          <span className="pane-index">{side}</span>
         </div>
         <button
           type="button"
@@ -199,7 +218,7 @@ export function VideoPane({
           ref={setVideoNode}
           playsInline
           preload="metadata"
-          controls
+          controls={Boolean(activeSrc)}
           muted={!hasSound}
           onLoadedData={() => setReady(true)}
           onError={() => {
@@ -209,7 +228,7 @@ export function VideoPane({
         {!activeSrc && (
           <div className="video-empty">
             <strong>Add a source</strong>
-            <span>Choose a local video or paste an https media URL</span>
+            <span>Local file or Media URL below</span>
           </div>
         )}
         {activeSrc && !ready && !error && (
@@ -260,7 +279,7 @@ export function VideoPane({
               <FolderIcon />
               <span className="file-btn-copy">
                 <strong>Choose video</strong>
-                <span>Photos or Files on iPhone · any local video on desktop</span>
+                <span>Photos or Files on iPhone, or any local video on desktop</span>
               </span>
               <input
                 id={fileId}
@@ -269,10 +288,6 @@ export function VideoPane({
                 onChange={onPickFile}
               />
             </label>
-            <p className="source-hint">
-              Opens the system picker (Photo Library, Take Video, or Browse /
-              Files). Videos stay in this tab — nothing is uploaded.
-            </p>
           </div>
         ) : (
           <form
@@ -304,16 +319,23 @@ export function VideoPane({
                 Load URL
               </button>
             </div>
-            <p className="source-hint">
-              Direct https MP4 or HLS (.m3u8) only — not YouTube page links.
-            </p>
+            {error && (
+              <p className="source-hint">
+                Direct https MP4 or HLS only. Catalog pages are rejected.
+              </p>
+            )}
           </form>
         )}
 
         {sourceSummary && (
-          <p className="source-active" title={sourceSummary}>
-            Loaded: {sourceSummary}
-          </p>
+          <div className="source-meta">
+            <p className="source-active" title={sourceSummary}>
+              Loaded: {sourceSummary}
+            </p>
+            <button type="button" className="linkish" onClick={clearSource}>
+              Clear
+            </button>
+          </div>
         )}
 
         {error && <p className="error-text">{error}</p>}
