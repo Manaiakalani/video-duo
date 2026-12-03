@@ -50,3 +50,14 @@ export function FolderIcon({ size = 16 }: IconProps) {
     </svg>
   );
 }
+
+export function LinkIcon({ size = 16 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M6.4 9.6a2.8 2.8 0 0 1 0-4l1.5-1.5a2.8 2.8 0 1 1 4 4L10.7 9.3l-.9-.9 1.2-1.2a1.5 1.5 0 1 0-2.1-2.1L7.4 6.6a1.5 1.5 0 0 0 0 2.1l.9.9-.9.9Zm3.2-3.2a2.8 2.8 0 0 1 0 4L8.1 11.9a2.8 2.8 0 1 1-4-4l1.2-1.2.9.9-1.2 1.2a1.5 1.5 0 1 0 2.1 2.1l1.5-1.5a1.5 1.5 0 0 0 0-2.1l-.9-.9.9-.9Z"
+      />
+    </svg>
+  );
+}

@@ -254,12 +254,56 @@ button {
   padding: 12px;
 }
 
+.source-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--bg-deep) 80%, transparent);
+  border: 1px solid var(--line);
+}
+
+.source-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius-sm) - 2px);
+  background: transparent;
+  color: var(--text-muted);
+  padding: 9px 10px;
+  font-weight: 600;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.source-tab[data-active="true"] {
+  background: var(--bg-elevated);
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.source-tab svg {
+  flex-shrink: 0;
+}
+
+.source-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .source-row {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 8px;
 }
 
+.source-row input[type="url"],
 .source-row input[type="text"] {
   width: 100%;
   min-width: 0;
@@ -270,6 +314,7 @@ button {
   padding: 10px 12px;
 }
 
+.source-row input[type="url"]::placeholder,
 .source-row input[type="text"]::placeholder {
   color: color-mix(in srgb, var(--text-muted) 85%, transparent);
 }
@@ -302,8 +347,74 @@ button {
   transform: translateY(1px);
 }
 
-.file-btn input {
-  display: none;
+/*
+  iOS Safari: display:none file inputs often fail to open Photos/Files via <label>.
+  Keep the control opacity-0 and stretched over the visible button instead.
+*/
+.file-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.file-btn-block {
+  width: 100%;
+  justify-content: flex-start;
+  min-height: 52px;
+  padding: 12px 14px;
+}
+
+.file-btn-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+  font-weight: 500;
+}
+
+.file-btn-copy strong {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.file-btn-copy span {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.file-btn input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  /* Large font helps some iOS builds map the hit target correctly. */
+  font-size: 20px;
+}
+
+.source-hint,
+.source-active {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.source-active {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--text) 82%, var(--text-muted));
 }
 
 .action-row {
