@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/video-duo/favicon.svg" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta
+      name="description"
+      content="Video Duo — two videos on one page. One soundtrack at a time on iPhone Safari. No dual-audio promise; no YouTube downloader."
+    />
+    <meta name="theme-color" content="#0a0e14" />
+    <meta name="referrer" content="no-referrer" />
+    <!--
+      Pages cannot set CSP response headers. Meta CSP must allow:
+      - self scripts/styles/fonts
+      - blob: workers used by hls.js
+      - https:/http: media + connect for user-pasted streams
+      frame-ancestors is ignored in meta CSP (Pages limitation).
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: https: http:; connect-src 'self' blob: https: http:; worker-src 'self' blob:; child-src 'self' blob:; form-action 'self';"
+    />
+    <link rel="stylesheet" href="/video-duo/fonts/fonts.css" />
+    <title>Video Duo</title>
+    <script type="module" crossorigin src="/video-duo/assets/index-B6NtO4El.js"></script>
+    <link rel="stylesheet" crossorigin href="/video-duo/assets/index-Dt-ZfJ--.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
