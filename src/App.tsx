@@ -129,21 +129,36 @@ export default function App() {
         />
       </main>
 
-      <footer className="transport">
+      <footer className="transport" aria-label="Playback controls">
         <div className="transport-actions">
-          <button type="button" className="action-btn primary" onClick={playBoth}>
+          <button
+            type="button"
+            className="action-btn primary"
+            onClick={playBoth}
+            aria-label="Play both panes"
+          >
             <PlayIcon />
             Play both
           </button>
-          <button type="button" className="action-btn" onClick={pauseBoth}>
+          <button
+            type="button"
+            className="action-btn"
+            onClick={pauseBoth}
+            aria-label="Pause both panes"
+          >
             <PauseIcon />
             Pause both
           </button>
-          <button type="button" className="action-btn" onClick={loadDemo}>
+          <button
+            type="button"
+            className="action-btn"
+            onClick={loadDemo}
+            aria-label="Load demo clips into both panes"
+          >
             Load demo clips
           </button>
         </div>
-        <p className="transport-hint" role="status">
+        <p className="transport-hint" role="status" aria-live="polite">
           {transportNote}
         </p>
       </footer>

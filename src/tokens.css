@@ -32,7 +32,7 @@
   --color-success: oklch(76% 0.13 150);
   --container: 1440px;
   --gutter: 24px;
-  --gap-columns: 16px;
+  --gap-columns: 12px;
   --section-gap-s: 120px;
   --section-gap: 144px;
   --section-gap-l: 176px;
@@ -51,13 +51,14 @@
   --color-void: oklch(8% 0.03 264);
   --color-ink: oklch(95% 0.016 250);
   --color-ink-2: oklch(88% 0.05 245);
-  --color-muted: oklch(73% 0.04 256);
+  /* Muted kept ≥ ~4.5:1 on paper surfaces for body/hint text */
+  --color-muted: oklch(76% 0.038 256);
   --color-rule: oklch(29% 0.058 264);
   --color-rule-2: oklch(40% 0.06 262);
   --color-accent: oklch(80% 0.11 230);
   --color-accent-2: oklch(58% 0.1 236);
   --color-accent-ink: oklch(16% 0.05 264);
-  --color-focus: oklch(84% 0.12 228);
+  --color-focus: oklch(86% 0.11 228);
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
   --font-outlier: var(--font-display);
@@ -70,5 +71,5 @@
   --display-stretch: 100%;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
-  --control-h: 40px;
+  --control-h: 44px;
 }

@@ -25,14 +25,22 @@ export function normalizeRemoteMediaUrl(
 ): { ok: true; url: string } | { ok: false; reason: string } {
   const trimmed = raw.trim();
   if (!trimmed) {
-    return { ok: false, reason: "Enter an https (or http) media URL." };
+    return {
+      ok: false,
+      reason:
+        "Paste an https media URL (.mp4 or .m3u8). http works only when https is unavailable.",
+    };
   }
 
   let parsed: URL;
   try {
     parsed = new URL(trimmed);
   } catch {
-    return { ok: false, reason: "Enter a valid https (or http) media URL." };
+    return {
+      ok: false,
+      reason:
+        "That does not look like a URL. Use https://… ending in .mp4 or .m3u8.",
+    };
   }
 
   if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
@@ -75,11 +83,23 @@ export function isAllowedPlayableSrc(src: string): boolean {
   }
 }
 
+/**
+ * iOS Photos/Files often omit MIME type and sometimes use long names.
+ * Accept video/* MIME, empty MIME with a video extension, or common containers.
+ */
 export function isVideoFile(file: File): boolean {
-  if (file.type.startsWith("video/")) return true;
-  // iOS Photos/Files often omit MIME; fall back to common extensions.
-  return /\.(mp4|m4v|mov|webm|m3u8|mpeg|mpg|avi|mkv)$/i.test(file.name);
+  const type = (file.type || "").toLowerCase();
+  if (type.startsWith("video/")) return true;
+  // Some iOS builds report public.movie / empty string with a .MOV name.
+  if (type === "public.movie" || type === "public.mpeg-4") return true;
+  return /\.(mp4|m4v|mov|qt|webm|m3u8|mpeg|mpg|avi|mkv|3gp|3g2)$/i.test(
+    file.name || "",
+  );
 }
+
+/** Accept string tuned for iPhone Safari Photos + Files + desktop choosers. */
+export const VIDEO_FILE_ACCEPT =
+  "video/*,video/mp4,video/quicktime,video/webm,video/x-m4v,.mp4,.m4v,.mov,.qt,.webm,.m3u8";
 
 export type AttachResult = {
   revoke?: () => void;
