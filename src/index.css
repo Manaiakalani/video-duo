@@ -4,6 +4,7 @@
  * Hallmark · redesign: full · kept brand faces (self-hosted Bricolage + Source Sans) · waived Mona Sans CDN for CSP/privacy
  * Hallmark · pre-emit critique: P8 H7 E8 S8 R7 V8 · weakest: V, densified transport + pane chrome for Operate scan */
 /* Hallmark · waive 28b · video poster · panes are live sources; empty/loading overlays cover no-source state */
+/* Safari refine · tighter Operate spacing · focus rings · 3 intentional motions · file overlay a11y */
 @import url("./tokens.css");
 @import url("./base.css");
 
@@ -12,11 +13,11 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: var(--space-sm);
   padding:
-    calc(var(--space-md) + var(--safe-top))
+    calc(var(--space-sm) + var(--safe-top))
     var(--gutter)
-    calc(var(--space-lg) + var(--safe-bottom));
+    calc(var(--space-md) + var(--safe-bottom));
   max-width: var(--container);
   margin-inline: auto;
   isolation: isolate;
@@ -52,8 +53,8 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--space-sm) var(--space-lg);
-  padding-bottom: var(--space-sm);
+  gap: var(--space-xs) var(--space-md);
+  padding-bottom: var(--space-xs);
   border-bottom: var(--rule-hair) solid var(--color-rule);
   animation: settle var(--dur-long) var(--ease-out) both;
 }
@@ -108,12 +109,14 @@
   overflow: hidden;
   transition:
     border-color var(--dur-short) var(--ease-out),
-    background-color var(--dur-short) var(--ease-out);
+    background-color var(--dur-short) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out);
 }
 
 .pane[data-focus="true"] {
   border-color: var(--color-accent);
   background: color-mix(in oklab, var(--color-paper-3) 78%, var(--color-accent-2) 8%);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-accent) 35%, transparent);
 }
 
 .pane-header {
@@ -121,7 +124,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-md);
+  padding: var(--space-xs) var(--space-sm);
   border-bottom: var(--rule-hair) solid var(--color-rule);
   background: var(--color-paper-3);
 }
@@ -147,6 +150,12 @@
   line-height: 1;
 }
 
+.pane-title {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
 .video-shell {
   position: relative;
   aspect-ratio: 16 / 9;
@@ -169,7 +178,7 @@
   display: grid;
   place-content: center;
   gap: var(--space-2xs);
-  padding: var(--space-lg);
+  padding: var(--space-md);
   text-align: center;
   color: var(--color-muted);
   pointer-events: none;
@@ -186,8 +195,8 @@
 .pane-controls {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
-  padding: var(--space-md);
+  gap: var(--space-xs);
+  padding: var(--space-sm);
   border-top: var(--rule-hair) solid var(--color-rule);
 }
 
@@ -201,6 +210,7 @@
 }
 
 .source-tab {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -224,6 +234,15 @@
   background: var(--color-paper-2);
 }
 
+.source-tab:focus-visible,
+.action-btn:focus-visible,
+.sound-btn:focus-visible,
+.linkish:focus-visible,
+.file-btn:focus-within {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 .source-tab:disabled,
 .action-btn:disabled,
 .sound-btn:disabled,
@@ -238,6 +257,18 @@
   color: var(--color-ink);
 }
 
+.source-tab[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 0;
+  height: 2px;
+  background: var(--color-accent);
+  transform-origin: center;
+  animation: tab-underline var(--dur-short) var(--ease-out) both;
+}
+
 .source-tab svg {
   flex-shrink: 0;
 }
@@ -245,7 +276,8 @@
 .source-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--space-2xs);
+  animation: panel-in var(--dur-short) var(--ease-out) both;
 }
 
 .source-row {
@@ -264,6 +296,7 @@
   background: var(--color-paper);
   color: var(--color-ink);
   padding: var(--space-xs) var(--space-sm);
+  font-size: var(--text-md);
   transition:
     border-color var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out);
@@ -278,6 +311,12 @@
 .source-row input[type="text"]:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+  border-color: var(--color-accent-2);
+}
+
+.source-row input[type="url"][aria-invalid="true"],
+.source-row input[type="text"][aria-invalid="true"] {
+  border-color: var(--color-error);
 }
 
 .source-row input[type="url"]::placeholder,
@@ -323,16 +362,27 @@
   gap: var(--space-xs);
   overflow: hidden;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 .file-btn-block {
   width: 100%;
   justify-content: flex-start;
-  min-height: 52px;
+  min-height: 56px;
   padding: var(--space-sm) var(--space-md);
   background: var(--color-paper);
   border-color: var(--color-muted);
   color: var(--color-ink);
+}
+
+.file-btn-chrome {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  pointer-events: none;
+  user-select: none;
 }
 
 .file-btn-copy {
@@ -358,9 +408,14 @@
   line-height: 1.3;
 }
 
+/*
+  iOS Safari: real file input must remain opacity-0 but full-size and tappable.
+  Large font-size avoids odd iOS hit-testing; z-index keeps it above chrome.
+*/
 .file-btn input[type="file"] {
   position: absolute;
   inset: 0;
+  z-index: 2;
   width: 100%;
   height: 100%;
   opacity: 0;
@@ -368,15 +423,23 @@
   padding: 0;
   border: 0;
   cursor: pointer;
-  font-size: 20px;
+  font-size: 16px;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
 }
 
+.source-guide,
 .source-hint,
 .source-active {
   margin: 0;
   color: var(--color-muted);
   font-size: var(--text-xs);
-  line-height: 1.35;
+  line-height: 1.4;
+}
+
+.source-guide {
+  max-width: 62ch;
 }
 
 .source-active {
@@ -421,6 +484,7 @@
   background: transparent;
   border-color: var(--color-accent);
   color: var(--color-accent);
+  animation: sound-claim var(--dur-short) var(--ease-out) both;
 }
 
 .sound-btn[data-on="true"]:hover {
@@ -428,18 +492,27 @@
   border-color: var(--color-accent);
 }
 
+.sound-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
 .sound-btn svg,
 .action-btn svg,
-.file-btn > svg {
+.file-btn-chrome > svg {
   vertical-align: -0.15em;
   margin-right: 0;
   display: inline-block;
+  flex-shrink: 0;
 }
 
 .error-text {
   margin: 0;
   color: var(--color-error);
   font-size: var(--text-sm);
+  line-height: 1.35;
+  animation: panel-in var(--dur-micro) var(--ease-out) both;
 }
 
 .transport {
@@ -450,8 +523,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-sm) var(--space-md);
-  padding: var(--space-sm) var(--space-md);
+  gap: var(--space-xs) var(--space-md);
+  padding: var(--space-xs) var(--space-sm);
   border: var(--rule-hair) solid var(--color-rule-2);
   border-radius: var(--radius-card);
   background: color-mix(in oklab, var(--color-paper-3) 92%, transparent);
@@ -462,6 +535,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-xs);
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
 }
 
 .action-btn.primary {
@@ -500,16 +579,57 @@
   text-underline-offset: 3px;
 }
 
+.site-foot a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 .site-foot a:hover {
   color: var(--color-accent);
   text-decoration-color: var(--color-accent);
 }
 
+/* Motion 1: shell settle on load */
 @keyframes settle {
   from {
-    opacity: 0.6;
+    opacity: 0.55;
+    transform: translateY(4px);
   }
   to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Motion 2: source panel / error enter */
+@keyframes panel-in {
+  from {
+    opacity: 0.4;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Motion 3: exclusive sound claim + tab underline */
+@keyframes sound-claim {
+  from {
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+  to {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-accent) 45%, transparent);
+  }
+}
+
+@keyframes tab-underline {
+  from {
+    transform: scaleX(0.35);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleX(1);
     opacity: 1;
   }
 }
@@ -517,7 +637,19 @@
 @media (prefers-reduced-motion: reduce) {
   .topbar,
   .stage,
-  .transport {
+  .transport,
+  .source-panel,
+  .error-text,
+  .sound-btn[data-on="true"],
+  .source-tab[data-active="true"]::after {
     animation: none;
+  }
+
+  .pane,
+  .file-btn,
+  .action-btn,
+  .sound-btn,
+  .source-tab {
+    transition: none;
   }
 }

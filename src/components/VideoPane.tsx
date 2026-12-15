@@ -5,11 +5,13 @@ import {
   useState,
   type ChangeEvent,
   type FormEvent,
+  type KeyboardEvent,
 } from "react";
 import {
   attachSource,
   isVideoFile,
   normalizeRemoteMediaUrl,
+  VIDEO_FILE_ACCEPT,
 } from "../lib/media";
 import { FolderIcon, LinkIcon, SoundOffIcon, SoundOnIcon } from "./icons";
 
@@ -36,6 +38,9 @@ export function VideoPane({
 }: VideoPaneProps) {
   const urlInputId = useId();
   const fileId = useId();
+  const filePanelId = useId();
+  const urlPanelId = useId();
+  const errorId = useId();
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
   const [sourceMode, setSourceMode] = useState<SourceMode>(
@@ -131,7 +136,9 @@ export function VideoPane({
     if (!next) {
       setActiveSrc(null);
       setUrlDraft("");
-      setError(null);
+      setError(
+        "Paste an https media URL (.mp4 or .m3u8). http works only when https is unavailable.",
+      );
       return;
     }
 
@@ -164,13 +171,16 @@ export function VideoPane({
   };
 
   const onPickFile = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+    const input = event.target;
+    const file = input.files?.[0];
     // Reset so the same Photos/Files item can be re-selected on iOS.
-    event.target.value = "";
+    input.value = "";
     if (!file) return;
 
     if (!isVideoFile(file)) {
-      setError("Pick a video from Photos or Files (MP4 / MOV / WebM / HLS).");
+      setError(
+        "Choose a video from Photos or Files (MP4, MOV, M4V, WebM, or HLS).",
+      );
       return;
     }
 
@@ -184,11 +194,20 @@ export function VideoPane({
     setError(null);
   };
 
+  const onSourceTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    setSourceMode((prev) => (prev === "file" ? "url" : "file"));
+  };
+
   const sourceSummary = localFileName
     ? localFileName
     : activeSrc && sourceMode === "url"
       ? urlDraft || activeSrc
       : null;
+
+  const urlGuidance =
+    "Prefer https links to a direct .mp4 or .m3u8 file. Catalog pages (YouTube and similar) are rejected.";
 
   return (
     <section
@@ -199,17 +218,25 @@ export function VideoPane({
     >
       <div className="pane-header">
         <div className="pane-label">
-          <span className="pane-index">{side}</span>
+          <span className="pane-index" aria-hidden="true">
+            {side}
+          </span>
+          <span className="pane-title">{label}</span>
         </div>
         <button
           type="button"
           className="sound-btn"
           data-on={hasSound ? "true" : "false"}
           aria-pressed={hasSound}
+          aria-label={
+            hasSound
+              ? `${label}: soundtrack on. Tap to mute this pane.`
+              : `${label}: muted. Tap for exclusive soundtrack.`
+          }
           onClick={onRequestSound}
         >
           {hasSound ? <SoundOnIcon /> : <SoundOffIcon />}
-          {hasSound ? "Sound on" : "Sound"}
+          <span aria-hidden="true">{hasSound ? "Sound on" : "Sound"}</span>
         </button>
       </div>
 
@@ -222,7 +249,13 @@ export function VideoPane({
           muted={!hasSound}
           onLoadedData={() => setReady(true)}
           onError={() => {
-            if (activeSrc) setError("Could not play this source.");
+            if (activeSrc) {
+              setError(
+                sourceMode === "url"
+                  ? "Could not play this URL. Confirm it is a direct https .mp4 or .m3u8 and allows embedding."
+                  : "Could not play this file. Try another export (MP4 / MOV) from Photos or Files.",
+              );
+            }
           }}
         />
         {!activeSrc && (
@@ -232,7 +265,7 @@ export function VideoPane({
           </div>
         )}
         {activeSrc && !ready && !error && (
-          <div className="video-empty">
+          <div className="video-empty" role="status">
             <strong>Loading…</strong>
           </div>
         )}
@@ -243,12 +276,16 @@ export function VideoPane({
           className="source-tabs"
           role="tablist"
           aria-label={`Source type for ${label}`}
+          onKeyDown={onSourceTabKeyDown}
         >
           <button
             type="button"
             role="tab"
+            id={`${fileId}-tab`}
             className="source-tab"
             aria-selected={sourceMode === "file"}
+            aria-controls={filePanelId}
+            tabIndex={sourceMode === "file" ? 0 : -1}
             data-active={sourceMode === "file" ? "true" : "false"}
             onClick={() => setSourceMode("file")}
           >
@@ -258,8 +295,11 @@ export function VideoPane({
           <button
             type="button"
             role="tab"
+            id={`${urlInputId}-tab`}
             className="source-tab"
             aria-selected={sourceMode === "url"}
+            aria-controls={urlPanelId}
+            tabIndex={sourceMode === "url" ? 0 : -1}
             data-active={sourceMode === "url" ? "true" : "false"}
             onClick={() => setSourceMode("url")}
           >
@@ -269,34 +309,59 @@ export function VideoPane({
         </div>
 
         {sourceMode === "file" ? (
-          <div className="source-panel" role="tabpanel">
+          <div
+            className="source-panel"
+            role="tabpanel"
+            id={filePanelId}
+            aria-labelledby={`${fileId}-tab`}
+          >
             {/*
-              iOS Safari: do not use display:none on file inputs.
-              Overlay an opacity-0 input so Photos / Files pickers open from the tap target.
-              accept=video/* keeps the Photos library + Browse path; avoid capture= so camera is optional.
+              iOS Safari file picking:
+              - Never display:none / visibility:hidden / zero-size inputs.
+              - Opacity-0 overlay on a sized hit target opens Photos / Files / Browse.
+              - Avoid capture= so the camera is optional, not forced.
+              - Prefer a div hit target (not <label>) so iOS does not double-fire label+input.
+              - pointer-events:none on chrome so every tap hits the real <input type=file>.
             */}
-            <label className="file-btn file-btn-block" htmlFor={fileId}>
-              <FolderIcon />
-              <span className="file-btn-copy">
-                <strong>Choose video</strong>
-                <span>Photos or Files on iPhone, or any local video on desktop</span>
+            <div className="file-btn file-btn-block">
+              <span className="file-btn-chrome" aria-hidden="true">
+                <FolderIcon />
+                <span className="file-btn-copy">
+                  <strong>Choose video</strong>
+                  <span>
+                    Photos, Files, or Browse on iPhone · any local video on
+                    desktop
+                  </span>
+                </span>
               </span>
               <input
                 id={fileId}
                 type="file"
-                accept="video/*,video/mp4,video/quicktime,video/webm,.mp4,.m4v,.mov,.webm,.m3u8"
+                accept={VIDEO_FILE_ACCEPT}
+                aria-label={`Choose a local video for ${label} from Photos or Files`}
+                aria-describedby={`${fileId}-hint`}
+                aria-invalid={error && sourceMode === "file" ? true : undefined}
+                aria-errormessage={
+                  error && sourceMode === "file" ? errorId : undefined
+                }
                 onChange={onPickFile}
               />
-            </label>
+            </div>
+            <p id={`${fileId}-hint`} className="source-guide">
+              Safari may offer Photo Library, Take Video, or Browse. Video Duo
+              never forces the camera.
+            </p>
           </div>
         ) : (
           <form
             className="source-panel"
             role="tabpanel"
+            id={urlPanelId}
+            aria-labelledby={`${urlInputId}-tab`}
             onSubmit={onSubmitUrl}
           >
             <label className="visually-hidden" htmlFor={urlInputId}>
-              Direct media URL for {label}
+              Direct https media URL for {label}
             </label>
             <div className="source-row">
               <input
@@ -310,20 +375,24 @@ export function VideoPane({
                 spellCheck={false}
                 placeholder="https://… .mp4 or .m3u8"
                 value={urlDraft}
+                aria-invalid={error && sourceMode === "url" ? true : undefined}
+                aria-errormessage={
+                  error && sourceMode === "url" ? errorId : undefined
+                }
+                aria-describedby={`${urlInputId}-guide`}
                 onChange={(e) => {
                   setLocalFileName(null);
                   setUrlDraft(e.target.value);
+                  if (error) setError(null);
                 }}
               />
               <button type="submit" className="action-btn">
                 Load URL
               </button>
             </div>
-            {error && (
-              <p className="source-hint">
-                Direct https MP4 or HLS only. Catalog pages are rejected.
-              </p>
-            )}
+            <p id={`${urlInputId}-guide`} className="source-guide">
+              {urlGuidance}
+            </p>
           </form>
         )}
 
@@ -332,13 +401,22 @@ export function VideoPane({
             <p className="source-active" title={sourceSummary}>
               Loaded: {sourceSummary}
             </p>
-            <button type="button" className="linkish" onClick={clearSource}>
+            <button
+              type="button"
+              className="linkish"
+              onClick={clearSource}
+              aria-label={`Clear source on ${label}`}
+            >
               Clear
             </button>
           </div>
         )}
 
-        {error && <p className="error-text">{error}</p>}
+        {error && (
+          <p id={errorId} className="error-text" role="alert">
+            {error}
+          </p>
+        )}
       </div>
     </section>
   );
