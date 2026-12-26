@@ -15,6 +15,8 @@
 
 Dual-pane web player: two `playsinline` videos on one page, with **exclusive audible focus** (only one soundtrack at a time). Built for mobile Safari and iPhone Duo layout: stacked on narrow screens, side-by-side when wide.
 
+**Live demo:** <https://manaiakalani.github.io/video-duo/> · **Keywords:** dual-pane video player · two videos side by side · iPhone Duo · mobile Safari · playsinline video · HLS player · React · TypeScript · Vite · client-only privacy
+
 ## Features
 
 - **Two independent panes** (A and B), each with its own video element, native controls, and **Sound** toggle. Tapping Sound on one pane mutes the other; tapping the active side again mutes both.
@@ -112,6 +114,15 @@ The workflow in [`.github/workflows/pages.yml`](.github/workflows/pages.yml) run
 ## Product notes
 
 Web is free for learning Duo UX. True dual-audible playback is a **native AVFoundation** path later, not this browser shell.
+
+## Contributing
+
+Issues and pull requests are welcome.
+
+1. Open an issue first for larger changes, especially anything touching the exclusive-sound logic or the meta CSP in `index.html`.
+2. Keep the app client-only and self-hosted: no analytics, no third-party CDNs or fonts, no catalog-page downloaders.
+3. Run `npm run lint` and `npm run build` (and `VITE_BASE=/video-duo/ npm run build` for a production-matching build) before opening a PR.
+4. Note that there is no automated test suite yet; include manual verification steps in your PR description.
 
 ## License
 
