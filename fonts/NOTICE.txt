@@ -1,0 +1,8 @@
+Fonts self-hosted for Video Duo (latin subsets).
+
+- Bricolage Grotesque — SIL Open Font License 1.1
+  https://github.com/ateliertriay/bricolage
+- Source Sans 3 — SIL Open Font License 1.1
+  https://github.com/adobe-fonts/source-sans
+
+Original files obtained via Google Fonts CDN for packaging; no Google runtime dependency remains.
